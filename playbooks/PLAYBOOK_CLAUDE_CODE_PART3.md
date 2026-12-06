@@ -1,8 +1,8 @@
 ---
 id: CLAUDE_CODE_PART3
-version: 1.0.0
+version: 1.1.0
 status: active
-last_reviewed: 2026-11-17
+last_reviewed: 2026-12-05
 review_cadence_days: 60
 owner: engineering-productivity
 depends_on: [CLAUDE_CODE]
@@ -201,7 +201,7 @@ the provider; both merged into `settings.json`, never a replacement for it).
 | `install-user-kit.sh` | Installs `kit/` into `~/.claude`; skips user-owned files unless `--force`, backs up every overwrite, merges the settings fragments by provider (explicit `--provider`, no auto-detection) |
 | `clone-repos.sh` | Clones the working set by group (`selected` — the default install set — `core`, `products`, `tools`, `clients`, `reference`, or `all`); `--dry-run` prints the plan |
 | `install-skill-packs.sh` | Registers each skill-pack marketplace and installs its plugins into user scope; shell only, idempotent, `--dry-run` plans, `--self-test` checks the table against the clones |
-| `configure-repo.sh` | Wires one repo: routing block, `.claude/README.md`, deny list, `.gitignore`, optional language kit; `--check` verifies without writing |
+| `configure-repo.sh` | Wires one existing repo: routing block, `.claude/README.md`, deny list, `.gitignore`; `--check` verifies without writing. Stack kits are templates, never installs (`--kit` is rejected) |
 | `kit_check.py` | Read-only validator: agents, skills, rules, `CLAUDE.md`, settings, command collisions |
 | `dedupe_plugins.py` | Moves user copies of plugin components aside (dry run by default, `--restore` puts them back) |
 
@@ -211,8 +211,14 @@ the provider; both merged into `settings.json`, never a replacement for it).
 bash scripts/claude-kit/install-user-kit.sh       # user scope
 bash scripts/claude-kit/clone-repos.sh --group=selected --dir ~/work
 bash scripts/claude-kit/install-skill-packs.sh --dir ~/work
-bash scripts/claude-kit/configure-repo.sh ~/work/<repo> --kit=<lang>
+bash scripts/claude-kit/configure-repo.sh ~/work/<repo> --provider=ollama
 ```
+
+`configure-repo.sh` wires existing repositories and rejects `--kit`: the
+stack kits are runnable templates, not installers. A new app is
+`cp -R <kit> <repo>` followed by the template's
+`scripts/rename.sh <slug> <scope>`; an existing repo gets the generic wiring
+plus its Beautiful skill pack.
 
 Every step is idempotent: re-running skips what is already there and never
 duplicates the `model-routing:ollama` marker. Note that under
@@ -244,7 +250,7 @@ evaluated or gated is not shippable. The five client kits
 | `scripts/lint-agents.sh`, `lint-skills.sh`, `lint-commands.sh`, `leak-guard.sh`, `instruction-budget.sh` | the static gates every renamed copy must pass |
 | `scripts/rename.sh` | placeholder substitution (`<scope>` → `<APP>` → `<app>`); it validates the new slug **before** touching the tree |
 | `scripts/verify-template.sh` | stages a renamed copy in a temp dir and runs every gate on it, one `PASS`/`FAIL` per stage, without mutating the working tree |
-| `scripts/install-claude-runtime.sh` | the manifest-driven installer; `configure-repo.sh --kit=<kit>` runs it (kit-local, repo-local as fallback) |
+| `scripts/install-claude-runtime.sh` | the manifest-driven installer for the `.claude` plane; run it from a template copy (new app), never into an existing repo |
 | `evals/` | the contract suite, `fixtures/{valid,invalid}/` and `run-live.sh` |
 
 The template ships placeholders (`<app>`, `<APP>`, `<scope>`), never a real
@@ -302,16 +308,14 @@ A kit missing from one of these lists is invisible to the installer or to
 the user. Update all of them in the same change:
 
 1. `README.md` §3.2 — one row in the per-stack kits table, same columns.
-2. `README.md` — the `--kit=` list in the decision tree.
-3. `PLAYBOOK_INSTALL.md` §4 — the `--kit=` list.
-4. `scripts/claude-kit/configure-repo.sh` — the usage comment and the
-   `unknown kit` error message.
-5. `scripts/claude-kit/bootstrap.sh` — the next-steps echo.
-6. `scripts/claude-kit/README.md` — the `configure-repo.sh` row.
-7. `PLAYBOOK_TESTS.md` §12 — the client kits that ship the same gate surface.
+2. `scripts/claude-kit/check-playbook-copies.sh` — `stack_for()`, the kit's
+   byte-identical playbook copies.
+3. `scripts/claude-kit/generate-playbook-rules.py` — the `KITS` map.
+4. `PLAYBOOK_TESTS.md` §12 — the client kits that ship the same gate surface.
 
-Then `configure-repo.sh <repo> --kit=<kit> --dry-run` must resolve the new
-kit, and the kit's own `make ci` must be green.
+Then `bash <kit>/scripts/verify-template.sh` must be green: it stages a
+renamed copy and runs every gate on it. `configure-repo.sh` must keep
+rejecting `--kit` — a kit is never installed into an existing repository.
 
 ---
 
