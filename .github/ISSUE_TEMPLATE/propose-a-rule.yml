@@ -1,0 +1,39 @@
+name: Propose a rule
+description: Suggest a rule the skills should add, change, or drop
+labels: ["rule"]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill?
+      options:
+        - devops-frontend-best-practices (building a frontend deploy)
+        - devops-frontend-review (reviewing a frontend deploy)
+        - devops-frontend-port (porting a frontend deploy)
+        - policy engine (lints/)
+    validations:
+      required: true
+  - type: textarea
+    id: rule
+    attributes:
+      label: The rule
+      description: One or two sentences, phrased as guidance an agent could follow.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: A link to the published guidance this comes from (the facta DEVOPS_FRONTEND playbook section, the CSP guidance, a hosting provider's own documented limits, and so on).
+    validations:
+      required: true
+  - type: textarea
+    id: before
+    attributes:
+      label: What the agent writes today
+      render: yaml
+  - type: textarea
+    id: after
+    attributes:
+      label: What it should write instead
+      render: yaml

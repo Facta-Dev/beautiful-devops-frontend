@@ -1,0 +1,9 @@
+name = "heimdall-web"
+compatibility_date = "2026-01-15"
+
+[env.staging]
+name = "heimdall-web-staging"
+
+[env.production]
+name = "heimdall-web"
+route = { pattern = "app.example.com", custom_domain = true }

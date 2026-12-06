@@ -1,0 +1,68 @@
+{
+  "_comment": [
+    "Context for the example blocks in the docs. Read by",
+    "scripts/check-examples.py. A block in a validated language (yaml, yml,",
+    "json, jsonc) with no entry is validated: it must parse and every policy",
+    "rule in lints/engine.py must stay silent on it. A block with skip, and a",
+    "reason, is quoted material the engine must not judge - findings quoted",
+    "from the worked review, a config shape the engine reads only as a whole",
+    "tree, or a block in a language the engine does not parse.",
+    "Blocks are numbered from 1 in the order they appear, and first_line must",
+    "match the block's first non-blank line, so adding, moving, or editing a",
+    "block fails the check until this file is updated.",
+    "A block in a language the engine does not validate is skipped with the",
+    "reason recorded under defaults for that language. A language with no",
+    "default and no per-block entry is an error, not a silent pass."
+  ],
+  "defaults": {
+    "bash": "a shell command, not a deploy configuration: the engine reads deploy trees, not shell scripts",
+    "sh": "a shell command, not a deploy configuration: the engine reads deploy trees, not shell scripts",
+    "text": "a plain-text config shape (_headers, a CSP, an artifact layout): the engine reads it as a whole deploy tree, not as a block",
+    "nginx": "an nginx config: the engine reads it inside a deploy tree, where the location blocks and the surrounding config give the paths meaning",
+    "ts": "TypeScript source: the engine has no TypeScript rule; the runtime-config rule reads src/boot.ts inside a deploy tree",
+    "typescript": "TypeScript source: the engine has no TypeScript rule; the runtime-config rule reads src/boot.ts inside a deploy tree",
+    "javascript": "JavaScript source: the engine has no JavaScript rule; the secrets rule reads the built bundle inside a deploy tree",
+    "dockerfile": "a Dockerfile: the engine has no image rule; the artifact recipe is a playbook item, not a machine check",
+    "markdown": "a template, not a configuration: the engine has no rule over document templates",
+    "html": "an HTML entrypoint: the engine reads the entrypoint inside a deploy tree, where the asset references resolve",
+    "fenced": "a fenced block with no language: the engine does not validate it and cannot judge it"
+  },
+  "files": {
+    "examples/review-web-deploy.md": {
+      "blocks": {
+        "1": {
+          "first_line": "const API_KEY = \"sk_live_REDACTED_EXAMPLE\";",
+          "skip": "finding quoted from the reviewed file: a live API key and an AWS access key id that must fail the engine"
+        },
+        "2": {
+          "first_line": "{",
+          "skip": "finding quoted from the reviewed file: a secret-shaped field in the runtime config that must fail the engine"
+        },
+        "3": {
+          "first_line": "/*",
+          "skip": "finding quoted from the reviewed file: a year-long cache on index.html that must fail the engine"
+        },
+        "4": {
+          "first_line": "    <link rel=\"stylesheet\" href=\"/assets/app.css\" />",
+          "skip": "finding quoted from the reviewed file: an entrypoint referencing unhashed assets that must fail the engine"
+        },
+        "5": {
+          "first_line": "      - run: npx wrangler deploy",
+          "skip": "finding quoted from the reviewed file: a workflow with no smoke test, no gradual rollout and no rollback that must fail the engine"
+        },
+        "6": {
+          "first_line": "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.example.com; frame-ancestors *",
+          "skip": "finding quoted from the reviewed file: a CSP that allows unsafe-inline and unsafe-eval that must fail the engine"
+        },
+        "7": {
+          "first_line": "      - run: npx wrangler deploy",
+          "skip": "finding quoted from the reviewed file: a workflow that switches to everyone at once that must fail the engine"
+        },
+        "8": {
+          "first_line": "      - run: npm ci && npm run build",
+          "skip": "finding quoted from the reviewed file: a workflow that neither seals nor signs the artifact that must fail the engine"
+        }
+      }
+    }
+  }
+}

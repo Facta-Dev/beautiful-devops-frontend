@@ -1,0 +1,14 @@
+name: Deploy web
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - run: pnpm exec wrangler versions upload

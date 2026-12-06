@@ -1,0 +1,58 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "beautiful-devops-frontend",
+  "version": "0.1.0",
+  "description": "Build, review, and port web frontend deploys: three skills distilled from the facta frontend deployment playbook (build once, immutable hashed assets, atomic releases, strict CSP), plus a policy pack that proves each rule fires.",
+  "author": {
+    "name": "Facta-Dev",
+    "url": "https://github.com/Facta-Dev"
+  },
+  "homepage": "https://facta.dev/products/beautiful",
+  "repository": "https://github.com/Facta-Dev/beautiful-devops-frontend",
+  "license": "MIT",
+  "keywords": [
+    "best-practices",
+    "cache",
+    "cdn",
+    "code-review",
+    "csp",
+    "deployment",
+    "frontend",
+    "porting",
+    "preview",
+    "rollback",
+    "skill",
+    "static-assets"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Beautiful DevOps Frontend",
+        "shortDescription": "Build and review web deploys",
+        "longDescription": "Three skills for engineers who ship web frontends, distilled from the facta frontend deployment playbook (build once, configure at runtime, immutable hashed assets, atomic releases with instant rollback, strict CSP at the edge, previews per PR, real-user measurement).\n\ndevops-frontend-best-practices guides a new frontend deploy: build one artifact and configure it at runtime through config.json; content-hashed assets with a tiny revalidated entrypoint; versioned releases with a retained history so an old tab never hits a missing chunk; the browser treated as untrusted (no secrets in the bundle, strict CSP and security headers at the edge); frontend and backend deployed independently under a compatibility contract; a preview per pull request with synthetic data; Core Web Vitals, JS errors and chunk-load failures measured from real users; deploys authenticated by OIDC with no long-lived credentials; and portability, so host features live in deploy configuration and not in application code.\n\ndevops-frontend-review reviews a frontend deploy - a dist/ layout, a _headers or firebase.json or wrangler.jsonc or nginx.conf, a CSP, a cache policy, a deploy pipeline, a rollback runbook - against the same contract and returns a ranked report. Secrets and data exposure come first, then cache and version skew, then header and CSP gaps, then release hygiene, then observability and cost. Every finding names a file and line, the playbook rule it breaks, and the smallest fix.\n\ndevops-frontend-port moves an existing web deploy into the contract: a per-environment rebuild becomes one artifact with a runtime config.json; mutable asset caching becomes immutable hashed assets; baked environment values move out of the bundle; console-managed CDN and DNS move into IaC; long-lived deploy tokens become OIDC; previews get a TTL. It ports behaviour before convenience and writes a PORTING.md recording what did not change.\n\nThe skills contain instructions and reference text only. They make no network calls and collect no data. A policy pack (stdlib Python rules with failing and passing fixtures) in the GitHub repository proves each machine-checkable rule fires; every rule maps one-to-one to a playbook section and can be ported to a host-side checker.",
+        "developerName": "Facta-Dev",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Build a web frontend deploy that follows the build-once contract",
+          "Review a frontend deploy with cited playbook rules",
+          "Port an existing web deploy into the build-once contract"
+        ],
+        "websiteURL": "https://github.com/Facta-Dev/beautiful-devops-frontend",
+        "supportURL": "https://github.com/Facta-Dev/beautiful-devops-frontend/issues",
+        "privacyPolicyURL": "https://github.com/Facta-Dev/beautiful-devops-frontend/blob/main/PRIVACY.md",
+        "termsOfServiceURL": "https://github.com/Facta-Dev/beautiful-devops-frontend/blob/main/PRIVACY.md",
+        "defaultPrompt": [
+          "Review this frontend deploy against the build-once contract",
+          "Port this per-environment rebuild into one artifact with a runtime config",
+          "Write the cache policy, security headers and CSP for this frontend"
+        ],
+        "brandColor": "#24486B",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      },
+      "publication": {
+        "release_notes": "Initial release: three frontend deployment skills, the policy pack with proven rules, and the release readiness checklist."
+      }
+    }
+  }
+}

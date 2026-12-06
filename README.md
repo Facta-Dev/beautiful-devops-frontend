@@ -1,0 +1,178 @@
+# Beautiful DevOps Frontend
+
+[![Check](https://github.com/Facta-Dev/beautiful-devops-frontend/actions/workflows/check.yml/badge.svg)](https://github.com/Facta-Dev/beautiful-devops-frontend/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Skills that teach Claude Code to build, review and port **web frontend
+deploys** - the build-once contract, immutable hashed assets, atomic
+releases with instant rollback, a strict CSP at the edge, previews per pull
+request, and a policy pack that proves every rule fires.
+
+Distilled from
+[`PLAYBOOK_DEVOPS_FRONTEND.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_DEVOPS_FRONTEND.md)
+in the [ai-coding-playbook](https://github.com/Facta-Dev/ai-coding-playbook)
+repository.
+
+![Beautiful DevOps Frontend](assets/icon.png)
+
+## The three skills
+
+| Skill | What it does | When it loads |
+| --- | --- | --- |
+| **`devops-frontend-best-practices`** | The contract for a frontend deploy: build once and configure at runtime, content-hashed immutable assets with a tiny revalidated entrypoint, atomic versioned releases with instant rollback, the browser treated as untrusted, a strict CSP and the security headers at the edge, previews per PR, real-user measurement, bundle budgets, a signed artifact, and OIDC deploys. | You add or change a frontend build, a hosting recipe (Cloudflare Workers static assets, S3+CloudFront, Firebase Hosting, Azure Static Web Apps, Netlify/Vercel, self-hosted Nginx), a `_headers` / `firebase.json` / `wrangler.jsonc` / `nginx.conf` file, a CI deploy workflow, a preview environment, a rollback runbook, or a bundle budget - or someone asks whether a web deploy is production-ready. |
+| **`devops-frontend-port`** | Moves an existing deploy into the contract: one artifact instead of a rebuild per environment, a runtime `config.json` instead of baked values, hashed assets, a correct cache policy, a strict CSP, previews with a TTL, console-managed CDN and DNS moved into IaC, long-lived deploy tokens replaced by OIDC. Writes a `PORTING.md`. | Someone asks to adopt build-once, migrate hosting, add per-PR previews, replace baked environment values, fix mutable asset caching, move console-clicked CDN or DNS into IaC, or replace long-lived deploy tokens with OIDC - even if they do not say "port". |
+| **`devops-frontend-review`** | Reviews a frontend deploy and returns a ranked report: secrets and data exposure first, then cache and version skew and the missing rollback, then CSP and header gaps, then build and release hygiene, then observability and cost. | Someone asks to review, audit or check a frontend deploy, a `dist/` layout, an edge config, a CSP, a cache policy, a deploy pipeline or a rollback runbook, or asks whether their web release is shippable - even if they do not say "review". |
+
+The playbook's own §15 names five skills (`new-web-deploy`, `csp-review`,
+`cache-policy-check`, `release-readiness-web`, `rum-regression-analysis`).
+This pack keeps the series convention of three and covers all five by
+section; the mapping is in the review skill's
+[last section](skills/devops-frontend-review/SKILL.md).
+
+## The policy pack
+
+Nine machine-checkable rules, one per playbook section, each with a failing
+fixture that fires and a passing fixture that stays silent. The engine is
+stdlib-only Python 3.9+ and reads the surfaces a frontend deploy actually
+has: `dist/`, `_headers`, `nginx.conf`, `firebase.json`, `wrangler.jsonc`,
+`config.schema.json`, `src/boot.ts`, `budgets.json`, `deploy.yaml`,
+`checksums.sha256`, `sbom.cdx.json`, `.github/workflows/` and `ROLLBACK.md`.
+
+| Rule | Fires on | Passing fixture | Playbook |
+| --- | --- | --- | --- |
+| `assets-immutable-hashed` | a file under `dist/assets/` with no content hash in its name, or the entrypoint referencing an unhashed asset | `assets-immutable-hashed/passing` | §3.1, §3.2, §5.1 |
+| `no-secrets-in-dist` | a private key, a live key or a secret-shaped config field in `dist/` | `no-secrets-in-dist/passing` | §3.2, §6 |
+| `config-schema-validated` | a missing runtime config key, a schema that does not require it, or a config that is not parsed strictly | `config-schema-validated/passing` | §3.2, App. G |
+| `cache-headers-correct` | `/assets/*` not immutable for a year, or an entrypoint cached for long | `cache-headers-correct/passing` | §5.1, App. B |
+| `security-headers-present` | a missing HSTS, nosniff, Referrer-Policy or Permissions-Policy, a CSP with `unsafe-inline` or `unsafe-eval`, or an indexable admin surface | `security-headers-present/passing` | §6, App. B |
+| `version-skew-retained` | old assets pruned at release, a purge that reaches past the entrypoints, or a `version.json` without `minApi` | `version-skew-retained/passing` | §5.2, §5.3 |
+| `build-budgets-enforced` | a bundle or Web Vitals budget over its ceiling, or no CI step that runs the budget check | `build-budgets-enforced/passing` | §3.2, §10 |
+| `artifact-signed-checksummed` | a `dist/` file missing from `checksums.sha256`, no SBOM, or an artifact that is signed but never verified | `artifact-signed-checksummed/passing` | §3.2, §14 |
+| `rollback-health-gates` | no smoke test on the version URL, no health gate, an all-at-once switch, no rollback step, or a missing `ROLLBACK.md` | `rollback-health-gates/passing` | §8.1, §8.3, App. H |
+
+Each rule maps one-to-one to a playbook section and is designed to port to a
+host-side checker - a CloudFront or WAF policy, or an IaC scanner. The
+Python harness is the gate that proves the rules fire. The per-host coverage
+table and the porting notes are in [`lints/README.md`](lints/README.md).
+
+## The playbook it implements
+
+This pack implements
+[`PLAYBOOK_DEVOPS_FRONTEND.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_DEVOPS_FRONTEND.md)
+(`DEVOPS_FRONTEND`, version 1.0.0, reviewed 2026-11-19), which depends on
+[`PLAYBOOK_MASTER.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_MASTER.md),
+[`PLAYBOOK_DEVOPS_INFRA.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_DEVOPS_INFRA.md),
+[`PLAYBOOK_FRONTEND.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_FRONTEND.md),
+[`PLAYBOOK_SECURITY.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_SECURITY.md),
+[`PLAYBOOK_TESTS.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_TESTS.md),
+[`PLAYBOOK_URLS.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_URLS.md),
+[`PLAYBOOK_AUDIT.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_AUDIT.md) and
+[`PLAYBOOK_CLAUDE_CODE.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_CLAUDE_CODE.md).
+
+The playbook governs; this repo implements it and never redefines it. A
+divergence here is a bug in this repo, not a new rule.
+
+## The gates
+
+Four gates, all of them local and dependency-free:
+
+```bash
+python3 scripts/check-skill.py     # frontmatter, links, eval layout, manifests
+bash scripts/check-lints.sh         # every rule fires on its failing fixture
+python3 scripts/check-examples.py   # every doc example parses and is compliant
+python3 -m pytest tests -q          # the test suite
+```
+
+CI runs all four on every push and pull request.
+
+## Installing
+
+**Claude Code**
+
+Install it as a plugin so updates arrive with one command:
+
+```bash
+claude plugin install beautiful-devops-frontend --marketplace Facta-Dev/beautiful-devops-frontend
+```
+
+Inside a session, the same thing is:
+
+```
+/plugin marketplace add Facta-Dev/beautiful-devops-frontend
+/plugin install beautiful-devops-frontend@beautiful-devops-frontend
+```
+
+This installs all three skills. They appear as
+`/beautiful-devops-frontend:devops-frontend-best-practices`,
+`/beautiful-devops-frontend:devops-frontend-review` and
+`/beautiful-devops-frontend:devops-frontend-port`, though you rarely need
+to call them, since they trigger on their own.
+
+**ChatGPT / Codex**
+
+Build the package and upload the ZIP to the Plugins Directory:
+
+```bash
+python3 scripts/package-openai-plugin.py
+```
+
+The build writes a reproducible `dist/beautiful-devops-frontend-<version>.zip`
+with the manifest, the license, the privacy policy, the icon and the skills.
+The eval cases are excluded: they are test fixtures with planted problems,
+not instructions for the agent.
+
+**By hand**
+
+```bash
+npx skills add Facta-Dev/beautiful-devops-frontend
+```
+
+Copy `skills/` into your agent's skills directory if you prefer. The skills
+are plain Markdown and work in any agent that reads Agent Skills.
+
+## The agent kit
+
+The repo ships the standard kit plane under `.claude/`: the agents, the
+slash commands and the kit skills from the playbook repo's frontend kit, the
+memory-first rule, and the routing entry that names the playbook that
+governs each change.
+
+```bash
+bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh . --check
+```
+
+## Testing the skills
+
+Each skill carries an eval case under `skills/<skill>/evals/`: a
+`case.yaml`, a `prompt.md`, the input files, and one grader per assertion.
+
+```bash
+cd skills/devops-frontend-review/evals/review-web-deploy
+claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
+```
+
+These are real model runs and they are billed. A maintainer can run them for
+you.
+
+## Siblings
+
+The series: `beautiful-j2ee`, `beautiful-android`, `beautiful-cli`,
+`beautiful-devops`, `beautiful-devops-frontend`, `beautiful-electron`,
+`beautiful-extension`, `beautiful-go`, `beautiful-ios`, `beautiful-mcp`,
+`beautiful-nodejs`, `beautiful-python`, `beautiful-qt`, `beautiful-react`,
+`beautiful-react-native` and `beautiful-rust`.
+
+`beautiful-devops` is the platform and infrastructure sibling; this pack is
+its frontend-deployment counterpart.
+
+## Sources and attribution
+
+Everything here is a restatement of
+[`PLAYBOOK_DEVOPS_FRONTEND.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_DEVOPS_FRONTEND.md)
+and the shared contracts it depends on. Dated host claims carry the
+playbook's `(verify)` marks: verify a provider's capability at adoption
+rather than from memory.
+
+## License
+
+MIT. See [LICENSE](LICENSE) and [PRIVACY.md](PRIVACY.md).

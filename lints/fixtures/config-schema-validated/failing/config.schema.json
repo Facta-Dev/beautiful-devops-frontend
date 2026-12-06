@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "apiBaseUrl": { "type": "string" },
+    "build": {
+      "type": "object",
+      "properties": {
+        "version": { "type": "string" },
+        "commit": { "type": "string" }
+      }
+    }
+  }
+}

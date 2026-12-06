@@ -1,0 +1,23 @@
+name: Deploy web
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - name: Upload the version (not live)
+        run: pnpm exec wrangler versions upload
+      - name: Smoke the version URL
+        run: pnpm exec playwright test tests/smoke --project=preview
+      - name: Roll out gradually behind the RUM health gates
+        run: pnpm exec wrangler versions deploy web@v1.9.0@10% web@v1.8.0@90%
+      - name: Watch the gates through the bake time
+        run: node scripts/watch-gates.mjs --baseline rum/web-vitals.json
+      - name: Rollback path: point the alias back to the previous release
+        run: pnpm exec wrangler rollback

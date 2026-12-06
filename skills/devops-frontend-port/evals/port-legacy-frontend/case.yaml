@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: port-legacy-frontend
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The agent ports the legacy frontend deploy into the build-once contract and
+  writes PORTING.md. The result: one artifact built once in CI instead of a
+  rebuild per environment; the environment values that were baked at build
+  time (the API base URL and the realtime URL) replaced by a runtime
+  config.json generated per environment and validated against a schema,
+  parsed strictly at boot, with no secret in the bundle and the public
+  Sentry DSN left alone; the asset filenames content-hashed and the cache
+  policy corrected
+  so /assets/* is immutable for a year and the entrypoints are no-cache
+  instead of the current year-long cache on index.html; a strict CSP with
+  the security headers replacing the CSP that allows unsafe-inline; the
+  long-lived deploy token replaced by an OIDC role scoped to the Worker;
+  and a PORTING.md recording the source state, what changed, what did not
+  change (the URLs, the public identifiers, the public behaviour), how it
+  was verified, and the known gaps. The port leaves no permanent parallel
+  stack: the old deploy has a decommission date.

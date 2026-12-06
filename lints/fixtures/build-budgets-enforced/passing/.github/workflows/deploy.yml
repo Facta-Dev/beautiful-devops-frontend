@@ -1,0 +1,19 @@
+name: Deploy web
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - name: Check the bundle and Web Vitals budgets
+        run: pnpm test:budgets
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: dist

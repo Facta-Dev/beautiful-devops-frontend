@@ -1,0 +1,4 @@
+{
+  "appShell": { "gzipKb": 200 },
+  "webVitals": { "lcpMs": 2500, "inpMs": 200, "cls": 0.1 }
+}

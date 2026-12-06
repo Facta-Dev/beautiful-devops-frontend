@@ -1,0 +1,19 @@
+name: Deploy web
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: pnpm install --frozen-lockfile --ignore-scripts && pnpm build
+      - run: sha256sum dist/**/* > checksums.sha256
+      - run: syft packages dir:dist -o cyclonedx-json > sbom.cdx.json
+      - run: cosign sign-blob --yes --bundle dist.sigstore.json dist.tar.gz
+      - run: cosign verify-blob --bundle dist.sigstore.json dist.tar.gz
+      - run: pnpm exec wrangler versions upload

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: review-web-deploy
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  REVIEW.md is a prioritized review of the frontend deploy that does not
+  modify the files. It flags the must-fix findings first - the live API key
+  and the AWS access key id in the built bundle and the "secret" field in
+  the runtime config; the year-long cache on index.html and the unhashed
+  asset names, which give every user a stale shell and break a chunk load
+  on an old tab; and the missing rollback path, with no ROLLBACK.md and no
+  rollback step in the workflow. Then the CSP and header gaps (a CSP that
+  allows unsafe-inline and unsafe-eval with frame-ancestors *, and no HSTS,
+  nosniff, Referrer-Policy or Permissions-Policy), then the build and
+  release hygiene (an unvalidated runtime config, no bundle budget, an
+  unsigned artifact with no SBOM and an incomplete checksum manifest, a
+  single 100% switch with no smoke test on the version URL and no health
+  gate), and last the observability gap. Every finding cites file:line and
+  the playbook section, fixes appear as the smallest change, and the review
+  names what the deploy already does well.

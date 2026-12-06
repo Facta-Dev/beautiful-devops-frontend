@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["apiBaseUrl", "build"],
+  "additionalProperties": false,
+  "properties": {
+    "apiBaseUrl": { "type": "string" },
+    "realtimeUrl": { "type": "string" },
+    "tenantBranding": { "type": "object" },
+    "flagsUrl": { "type": "string" },
+    "sentryPublicDsn": { "type": "string" },
+    "build": {
+      "type": "object",
+      "required": ["version", "commit"],
+      "properties": {
+        "version": { "type": "string" },
+        "commit": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- `devops-frontend-best-practices`: the frontend deployment contract - build
+  once and configure at runtime, content-hashed immutable assets with a tiny
+  revalidated entrypoint, atomic versioned releases with instant rollback,
+  the browser treated as untrusted, a strict CSP and the security headers at
+  the edge, previews per pull request, real-user measurement, bundle budgets,
+  a signed artifact, and OIDC deploys. Five reference digests: hosting and
+  the edge, caching and version skew, security headers and CSP, release,
+  rollout and observability, and the review checklist.
+- `devops-frontend-port`: moving an existing web deploy into the contract -
+  the source-state inventory, behaviour before convenience, the moves, and
+  the `PORTING.md` template.
+- `devops-frontend-review`: reviewing a web deploy - the fixed priority
+  order, the per-surface checks, the procedure, the report format, and the
+  anti-pattern cheat sheet.
+- The policy pack: a stdlib-only Python engine with nine rules, one per
+  machine-checkable playbook rule, each with a failing and a passing
+  fixture, plus a `--selftest` matrix and the per-host coverage table in
+  `lints/README.md`.
+- The four gates: `scripts/check-skill.py`, `scripts/check-lints.sh`,
+  `scripts/check-examples.py` and the pytest suite, wired into CI.
+- The plugin manifests for Claude Code, the ChatGPT / Codex Plugins
+  Directory and the portable agent marketplace, and the reproducible ZIP
+  builder.
+- The agent kit plane: the agents, commands and kit skills, the memory-first
+  rule and the playbook routing entry.
+
+[Unreleased]: https://github.com/Facta-Dev/beautiful-devops-frontend/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Facta-Dev/beautiful-devops-frontend/releases/tag/v0.1.0

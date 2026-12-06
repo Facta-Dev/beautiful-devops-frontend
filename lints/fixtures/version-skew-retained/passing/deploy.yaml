@@ -1,0 +1,10 @@
+release:
+  name: web@v1.9.0
+  retention:
+    previous_releases: 5
+    days: 14
+  purge:
+    paths:
+      - /index.html
+      - /config.json
+      - /version.json

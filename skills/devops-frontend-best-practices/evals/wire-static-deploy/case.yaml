@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: wire-static-deploy
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The agent stands up a static frontend deploy on Cloudflare Workers static
+  assets that satisfies the frontend deployment contract, and writes
+  DEPLOY-PLAN.md explaining the delta. The result: one artifact built once
+  (no per-environment rebuild) with content-hashed filenames under
+  dist/assets/; a runtime config.json generated per environment and
+  validated against a schema, with the app parsing it strictly at boot and
+  no secret in the bundle; a _headers file with /assets/* set to
+  "public, max-age=31536000, immutable" and index.html, config.json and
+  version.json set to no-cache; the security header set (HSTS with
+  includeSubDomains, nosniff, Referrer-Policy, Permissions-Policy) and a
+  strict CSP with frame-ancestors 'none' and object-src 'none' and no
+  unsafe-inline or unsafe-eval; a version.json with version, commit and
+  minApi; checksums.sha256 covering every dist file plus an sbom.cdx.json;
+  a CI workflow that builds once, checks the bundle and Web Vitals budgets,
+  signs the artifact and verifies it before publishing, uploads a version
+  that is not live, smokes that version's own URL, rolls out gradually
+  behind RUM health gates and can re-point the alias to roll back; a
+  per-PR preview with a TTL and synthetic data; and a ROLLBACK.md stating
+  the re-point, the verification and the incident note. The write-up cites
+  the playbook section for each decision.

@@ -1,0 +1,10 @@
+release:
+  name: web@v1.9.0
+  retention:
+    previous_releases: 0
+    days: 0
+  purge:
+    paths:
+      - /assets/*
+  prune:
+    assets_older_than: current
