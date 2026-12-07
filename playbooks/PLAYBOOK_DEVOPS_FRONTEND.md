@@ -115,6 +115,17 @@ dist/
 * **Artifacts are signed and attested**: `cosign sign-blob` (or the host's equivalent), provenance attestation, `checksums.sha256`; the deploy job verifies them before publishing.
 * **Release name** = `<app>@<semver>+<shortsha>`; embedded in `version.json`, error tracker releases, RUM and response headers (`X-App-Version` optional).
 
+### 3.3 Handoff from the application build
+
+This playbook consumes the artifact the application produces; it does not
+rebuild it. The app build belongs to the frontend contract
+(`PLAYBOOK_FRONTEND.md`): `npm ci && npm run build` leaves `dist/` with
+content-hashed assets. This playbook adds `config.json` / `version.json`, the
+headers, the seal and SBOM, the deploy, the probes and the rollback on that
+same copy, environment by environment. A per-environment rebuild, or application
+code living in this repo, is an anti-pattern. The reference pair is
+`beautiful-react` (app) -> `beautiful-devops-frontend` (deploy).
+
 ---
 
 ## 4. Hosting targets and recipes

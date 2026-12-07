@@ -154,6 +154,25 @@ claude plugin eval . --allow-tools Write,Edit,Bash --scaffold
 These are real model runs and they are billed. A maintainer can run them for
 you.
 
+## Deploying a beautiful-react app
+
+The application is built by [beautiful-react](https://github.com/Facta-Dev/beautiful-react)
+under the frontend contract (`PLAYBOOK_FRONTEND.md`), not here. Build one
+artifact and deploy the same bytes:
+
+```bash
+# in the React app
+npm ci && npm run build            # -> dist/ with content-hashed assets
+
+# in the deploy pipeline
+bash scripts/seal-dist.sh          # version.json, checksums, SBOM, secrets scan
+bash scripts/render-config.sh staging
+```
+
+Only `config.json` and the edge configuration differ per environment; a rebuild
+per environment is an anti-pattern (`PLAYBOOK_DEVOPS_FRONTEND.md` section 3.3).
+The playbook kit wires both halves with `devops-frontend/scripts/deploy-frontend.sh`.
+
 ## Siblings
 
 The series: `beautiful-j2ee`, `beautiful-android`, `beautiful-cli`,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "beautiful-devops-frontend",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Build, review, and port web frontend deploys: three skills distilled from the facta frontend deployment playbook (build once, immutable hashed assets, atomic releases, strict CSP), plus a policy pack that proves each rule fires.",
   "author": {
     "name": "Facta-Dev",

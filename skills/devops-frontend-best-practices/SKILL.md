@@ -109,6 +109,12 @@ dist/
 - **Release name** = `<app>@<semver>+<shortsha>`, embedded in `version.json`,
   the error tracker, RUM and the response headers.
 
+The artifact is produced by the application build (the frontend contract,
+`beautiful-react` or `frontend/`), not by this contract. Build the app once
+(`dist/` with hashed assets), then seal and configure **that** tree; a build
+step that reads an environment variable is a finding (`PLAYBOOK_DEVOPS_FRONTEND.md`
+section 3.3).
+
 ## 3. The runtime config (§3.2, App. G)
 
 ```ts
