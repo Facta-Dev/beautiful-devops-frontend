@@ -1,0 +1,141 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "beautiful-devops-frontend — Atomic Delivery: Release & Rollback",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "provider": "github",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3"
+    },
+    "output": "outbox-algorithm.workflow.html"
+  },
+  "lanes": [
+    { "id": "build", "label": "Build" },
+    { "id": "artifact", "label": "Artifact seal" },
+    { "id": "stage", "label": "Staging" },
+    { "id": "edge", "label": "Release edge" },
+    { "id": "record", "label": "Release record" },
+    { "id": "rollback", "label": "Rollback" }
+  ],
+  "phases": [
+    { "id": "produce", "label": "Build, then seal", "fromCol": 0, "toCol": 1 },
+    { "id": "promote", "label": "Deploy staging, upload the version", "fromCol": 2, "toCol": 3 },
+    { "id": "commit", "label": "Smoke, switch atomically, seal evidence", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["build", "seal", "stage", "upload", "smoke", "switch", "evidence"],
+  "nodes": [
+    {
+      "id": "build",
+      "lane": "build",
+      "col": 0,
+      "type": "frontend",
+      "label": "Build once",
+      "sublabel": "dist/ · one artifact D",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 50, "end_line": 54 }]
+    },
+    {
+      "id": "seal",
+      "lane": "artifact",
+      "col": 1,
+      "type": "backend",
+      "label": "Seal the artifact",
+      "sublabel": "version.json · checksums · SBOM · secrets scan",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/release-rollout-and-observability.md", "line": 156, "end_line": 164 }]
+    },
+    {
+      "id": "stage",
+      "lane": "stage",
+      "col": 2,
+      "type": "backend",
+      "label": "Deploy staging",
+      "sublabel": "config.json · e2e · a11y · perf · visual",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/release-rollout-and-observability.md", "line": 165, "end_line": 169 }]
+    },
+    {
+      "id": "upload",
+      "lane": "edge",
+      "col": 3,
+      "type": "backend",
+      "label": "Upload V (not live)",
+      "sublabel": "retain previous releases",
+      "sources": [{ "path": "lints/engine.py", "line": 1122, "end_line": 1217 }]
+    },
+    {
+      "id": "smoke",
+      "lane": "edge",
+      "col": 4,
+      "type": "security",
+      "label": "Smoke V's own URL",
+      "sublabel": "health gates",
+      "sources": [{ "path": "lints/engine.py", "line": 1372, "end_line": 1451 }]
+    },
+    {
+      "id": "switch",
+      "lane": "edge",
+      "col": 5,
+      "type": "cloud",
+      "label": "Atomic switch",
+      "sublabel": "alias → V",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/release-rollout-and-observability.md", "line": 54, "end_line": 54 }]
+    },
+    {
+      "id": "evidence",
+      "lane": "record",
+      "col": 5,
+      "type": "backend",
+      "label": "Seal evidence",
+      "sublabel": "release record",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/release-rollout-and-observability.md", "line": 48, "end_line": 48 }]
+    },
+    {
+      "id": "rollback",
+      "lane": "rollback",
+      "col": 5,
+      "type": "security",
+      "label": "Re-point to previous",
+      "sublabel": "seconds · verify",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/release-rollout-and-observability.md", "line": 199, "end_line": 210 }]
+    }
+  ],
+  "edges": [
+    { "id": "o1", "from": "build", "to": "seal", "label": "artifact D" },
+    { "id": "o2", "from": "seal", "to": "stage", "label": "signed · attested" },
+    { "id": "o3", "from": "stage", "to": "upload", "label": "promote" },
+    { "id": "o4", "from": "upload", "to": "smoke", "label": "version URL" },
+    { "id": "o5", "from": "smoke", "to": "switch", "label": "healthy", "variant": "emphasis" },
+    { "id": "o6", "from": "switch", "to": "evidence", "label": "100%" },
+    { "id": "o7", "from": "switch", "to": "rollback", "label": "gate fails", "variant": "dashed" },
+    { "id": "o8", "from": "rollback", "to": "upload", "label": "re-point alias" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "There is no client-side outbox",
+      "items": [
+        "the outbox role is adapted here: a static frontend deploy has no durable queue, so nothing is enqueued for later delivery — the versioned release layout is the durable spool",
+        "a release is a versioned set of files, and going live or rolling back is re-pointing an alias, not mutating files in place; the previous releases stay reachable",
+        "version-skew-retained keeps previous releases and a purge that touches only the entrypoints, so an old tab never hits a missing chunk"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The engine enforces the release path",
+      "items": [
+        "artifact-signed-checksummed requires a checksum manifest and an SBOM, and an artifact that is signed but never verified before publishing",
+        "rollback-health-gates requires a smoke test on the uploaded version's own URL, a health gate, a non-atomic switch and a rollback step — a missing or stale metric halts the rollout",
+        "the same pipeline carries the build budget check, the attestation, and a protected production environment with required reviewers"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Rollback is a re-point, not a rebuild",
+      "items": [
+        "a regression re-points the alias, origin path or KeyValueStore entry to the previous version — the payoff of the versioned layout is that the slow part is the decision, not the action",
+        "the previous version is retained (not pruned) precisely so the rollback is seconds and needs no rebuild",
+        "the bad version is kept for forensics (not live), and an incident note records the version, digest, the gates that missed it and the follow-up tests"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "beautiful-devops-frontend — Credential & Trust Sequence",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3",
+      "provider": "github"
+    },
+    "views": [
+      {
+        "id": "deploy",
+        "label": "Deploy",
+        "focus": ["ci", "engine", "sign", "edge"],
+        "note": "The CI workflow federates over OIDC, the engine scans for secrets, and the artifact is signed before anything is published."
+      },
+      {
+        "id": "trust",
+        "label": "Trust",
+        "focus": ["edge", "browser", "ci"],
+        "note": "The edge sends a strict CSP and the security headers; the browser stays untrusted and public."
+      }
+    ],
+    "output": "auth-sequence.sequence.html"
+  },
+  "participants": [
+    { "id": "ci", "type": "external", "label": "CI workflow", "sublabel": "OIDC federated · protected env", "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 76, "end_line": 77 }] },
+    { "id": "engine", "type": "backend", "label": "Policy engine", "sublabel": "lints/engine.py · no secrets", "sources": [{ "path": "lints/engine.py", "line": 799, "end_line": 828 }] },
+    { "id": "sign", "type": "backend", "label": "Artifact signer", "sublabel": "cosign sign-blob · checksums · SBOM", "sources": [{ "path": "lints/engine.py", "line": 1298, "end_line": 1369 }] },
+    { "id": "edge", "type": "external", "label": "CDN / edge", "sublabel": "strict CSP · security headers", "sources": [{ "path": "lints/engine.py", "line": 1011, "end_line": 1119 }] },
+    { "id": "browser", "type": "frontend", "label": "Browser", "sublabel": "untrusted · public", "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 64 }] }
+  ],
+  "segments": [
+    { "from": 160, "to": 330, "label": "Credential" },
+    { "from": 344, "to": 480, "label": "Trust" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "ci", "to": "engine", "y": 170, "label": "scan dist/ for secrets · no-secrets-in-dist", "variant": "security" },
+    { "id": "m2", "from": "engine", "to": "ci", "y": 206, "label": "clean | finding (secret-shaped value)", "variant": "return" },
+    { "id": "m3", "from": "ci", "to": "sign", "y": 242, "label": "cosign sign-blob the sealed artifact" },
+    { "id": "m4", "from": "sign", "to": "ci", "y": 278, "label": "signature · checksums.sha256 · sbom.cdx.json", "variant": "return" },
+    { "id": "m5", "from": "ci", "to": "edge", "y": 314, "label": "verify then upload version V — not live", "variant": "emphasis" },
+    { "id": "m6", "from": "edge", "to": "browser", "y": 350, "label": "index.html · strict CSP · security headers", "variant": "emphasis" },
+    { "id": "m7", "from": "browser", "to": "edge", "y": 386, "label": "GET /version.json (no-cache)" },
+    { "id": "m8", "from": "edge", "to": "browser", "y": 422, "label": "version.json { version, commit, minApi }", "variant": "return" }
+  ],
+  "activations": [
+    { "participant": "ci", "from": 164, "to": 470, "type": "external" },
+    { "participant": "engine", "from": 164, "to": 214, "type": "backend" },
+    { "participant": "sign", "from": 236, "to": 286, "type": "backend" },
+    { "participant": "edge", "from": 344, "to": 430, "type": "external" },
+    { "participant": "browser", "from": 344, "to": 430, "type": "frontend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The credential boundary, adapted",
+      "items": [
+        "there is no application login here: this is the credential and trust boundary of a web deploy, not of a user session",
+        "the credential is the deploy identity — OIDC-federated, short-lived, no long-lived tokens — and the signature that binds the artifact to that identity",
+        "the engine is the gate: no-secrets-in-dist scans the bundle and artifact-signed-checksummed requires cosign sign plus verify before publish"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "No long-lived credentials",
+      "items": [
+        "CI federates over OIDC to the host; production deploys run in a protected environment (SKILL §1 rule 8)",
+        "the engine's secret patterns flag private keys, live Stripe keys, GitHub tokens and AWS key ids in dist/ — a secret-shaped config field is a finding",
+        "a bundled key is a public key, so only public identifiers may ship"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "The browser is untrusted",
+      "items": [
+        "the edge sends HSTS, nosniff, Referrer-Policy, Permissions-Policy and a strict CSP with no unsafe-inline or unsafe-eval",
+        "the browser receives only public bytes; the backend authorizes everything — {userType} never authorizes",
+        "version.json is revalidated no-cache so a client can always learn which release it runs"
+      ]
+    }
+  ]
+}

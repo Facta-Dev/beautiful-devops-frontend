@@ -1,0 +1,115 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "beautiful-devops-frontend — Release Lifecycle",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3",
+      "provider": "github"
+    },
+    "output": "runtime-lifecycle.lifecycle.html"
+  },
+  "mainPath": ["build", "seal", "smoke", "roll", "live"],
+  "states": [
+    {
+      "id": "build",
+      "type": "start",
+      "label": "Build once",
+      "sublabel": "dist/ · hashed assets",
+      "step": "01",
+      "tag": "entry",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 112, "end_line": 116 }]
+    },
+    {
+      "id": "seal",
+      "type": "active",
+      "label": "Seal & sign",
+      "sublabel": "version.json · checksums · SBOM · cosign",
+      "step": "02",
+      "sources": [{ "path": "lints/engine.py", "line": 1298, "end_line": 1369 }]
+    },
+    {
+      "id": "smoke",
+      "type": "decision",
+      "label": "Upload & smoke",
+      "sublabel": "version V not live · smoke URL",
+      "step": "03",
+      "tag": "gate",
+      "sources": [{ "path": "lints/engine.py", "line": 1386, "end_line": 1395 }]
+    },
+    {
+      "id": "roll",
+      "type": "active",
+      "label": "Gradual rollout",
+      "sublabel": "5 → 25 → 50 → 100%",
+      "step": "04",
+      "sources": [{ "path": "lints/engine.py", "line": 1396, "end_line": 1412 }]
+    },
+    {
+      "id": "live",
+      "type": "success",
+      "label": "Live",
+      "sublabel": "100% · sealed evidence",
+      "step": "05",
+      "tag": "done",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 208, "end_line": 212 }]
+    },
+    {
+      "id": "rolledback",
+      "type": "failure",
+      "label": "Rolled back",
+      "sublabel": "re-point alias to V-1",
+      "tag": "terminal",
+      "sources": [{ "path": "lints/engine.py", "line": 1414, "end_line": 1422 }]
+    },
+    {
+      "id": "skew",
+      "type": "waiting",
+      "label": "Skew window",
+      "sublabel": "old tabs poll version.json",
+      "tag": "pause",
+      "sources": [{ "path": "lints/engine.py", "line": 1122, "end_line": 1159 }]
+    }
+  ],
+  "transitions": [
+    { "id": "t1", "from": "build", "to": "seal" },
+    { "id": "t2", "from": "seal", "to": "smoke" },
+    { "id": "t3", "from": "smoke", "to": "roll", "label": "pass" },
+    { "id": "t4", "from": "smoke", "to": "rolledback", "label": "smoke fails" },
+    { "id": "t5", "from": "roll", "to": "live", "label": "100%" },
+    { "id": "t6", "from": "roll", "to": "rolledback", "label": "gates fail" },
+    { "id": "t7", "from": "live", "to": "skew", "label": "new release" },
+    { "id": "t8", "from": "rolledback", "to": "smoke", "label": "re-deploy" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "A release is a state machine",
+      "items": [
+        "build once → seal & sign → upload & smoke → gradual → live; nothing mutates files in place, going live is re-pointing an alias",
+        "the flow is the skill's §7 release line, and every transition is enforced by a rule in lints/engine.py",
+        "sealing signs the artifact (cosign sign-blob) and derives version.json, checksums.sha256 and sbom.cdx.json from the tree"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Gates are checks, not suggestions",
+      "items": [
+        "rollback-health-gates requires smoke on the version URL, a health gate, a gradual rollout and a rollback step",
+        "stale or missing metrics halt the rollout; bake times per step (5% → 25% → 50% → 100%, 10-30 minutes each)",
+        "ROLLBACK.md must state the re-point, the verification and the incident note"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Skew is a waiting state, not a crash",
+      "items": [
+        "an old tab on V-1 keeps working because previous releases are retained (N=5 or 14 days); pruning old assets would 404 it",
+        "the client polls version.json on focus and minApi can force a refresh; chunk-load failure reloads once, guarded against a loop",
+        "purge touches only the entrypoints, never a wildcard, so the lazy chunks of the last few versions stay reachable"
+      ]
+    }
+  ]
+}

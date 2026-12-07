@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "beautiful-devops-frontend — Release Sync Sequence",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3",
+      "provider": "github"
+    },
+    "output": "outbox-sequence.sequence.html"
+  },
+  "participants": [
+    { "id": "build", "type": "backend", "label": "Build", "sublabel": "dist/ · hashed assets", "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 112, "end_line": 116 }] },
+    { "id": "seal", "type": "backend", "label": "Seal step", "sublabel": "version.json · checksums · SBOM", "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 106, "end_line": 110 }] },
+    { "id": "release", "type": "backend", "label": "Release pipeline", "sublabel": "upload V not live · smoke · gradual", "sources": [{ "path": "lints/engine.py", "line": 1372, "end_line": 1449 }] },
+    { "id": "edge", "type": "external", "label": "CDN / edge", "sublabel": "alias re-point · immutable assets", "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 156, "end_line": 175 }] },
+    { "id": "client", "type": "frontend", "label": "Browser tab", "sublabel": "polls version.json", "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 168, "end_line": 170 }] }
+  ],
+  "segments": [
+    { "from": 160, "to": 330, "label": "Promote" },
+    { "from": 344, "to": 500, "label": "Go live" }
+  ],
+  "messages": [
+    { "id": "m1", "from": "build", "to": "seal", "y": 170, "label": "build once → dist/ with content-hashed assets" },
+    { "id": "m2", "from": "seal", "to": "release", "y": 206, "label": "version.json · checksums.sha256 · sbom.cdx.json" },
+    { "id": "m3", "from": "release", "to": "edge", "y": 242, "label": "upload version V (not live) · smoke V's URL" },
+    { "id": "m4", "from": "edge", "to": "release", "y": 278, "label": "smoke ok · health gates pass", "variant": "return" },
+    { "id": "m5", "from": "release", "to": "edge", "y": 314, "label": "gradual rollout → re-point alias to V", "variant": "emphasis" },
+    { "id": "m6", "from": "edge", "to": "client", "y": 350, "label": "serve V · immutable hashed assets · entrypoint no-cache" },
+    { "id": "m7", "from": "client", "to": "edge", "y": 386, "label": "poll /version.json on focus" },
+    { "id": "m8", "from": "edge", "to": "client", "y": 422, "label": "new version → refresh · minApi forces", "variant": "return" },
+    { "id": "m9", "from": "release", "to": "edge", "y": 458, "label": "rollback: re-point alias to V-1 · verify", "variant": "security" }
+  ],
+  "activations": [
+    { "participant": "build", "from": 164, "to": 178, "type": "backend" },
+    { "participant": "seal", "from": 164, "to": 214, "type": "backend" },
+    { "participant": "release", "from": 200, "to": 466, "type": "backend" },
+    { "participant": "edge", "from": 236, "to": 466, "type": "external" },
+    { "participant": "client", "from": 344, "to": 430, "type": "frontend" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The outbox role, adapted",
+      "items": [
+        "there is no transactional outbox and no queue in this repository: nothing is spooled for later delivery",
+        "the synchronization path is the release — the durable store is the CDN, and going live is re-pointing an alias, not writing a record",
+        "version.json is the client's sync signal: a tab polls it and minApi can force a refresh"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Atomic switch, instant rollback",
+      "items": [
+        "a release is a versioned set of immutable files; going live and rolling back are both alias re-points (SKILL §1 rule 3, §8.1)",
+        "the engine's rollback-health-gates rule requires smoke on the version URL, a health gate, a gradual rollout and a rollback step",
+        "ROLLBACK.md must state the re-point, the verification and the incident note"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Version skew is the failure mode",
+      "items": [
+        "previous releases are retained (N=5 or 14 days) so an open tab can still load its lazy chunks; purging past the entrypoints 404s a client",
+        "purge touches only the entrypoints — index.html, config.json, version.json — never a wildcard",
+        "a chunk-load failure reloads once, guarded against a loop, and reports to RUM"
+      ]
+    }
+  ]
+}

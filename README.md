@@ -195,16 +195,32 @@ rather than from memory.
 ## Architecture diagrams
 
 Architecture diagrams are generated with [Archify](https://github.com/tt-a1i/archify)
-into `docs/architecture/` as standalone HTML plus the typed JSON source - never
-hand-drawn:
+into `docs/architecture/` as standalone HTML plus the typed JSON source and an SVG
+export - never hand-drawn:
 
 ```bash
 npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
 ```
 
-The set covers C4 containers, slices, auth and outbox sequences/workflows,
-data flow and runtime lifecycle. Regenerate it after a structural change; cite file:line
-evidence; nothing under `docs/` is imported by the build.
+<p align="center">
+  <img src="docs/architecture/c4-containers.svg" alt="C4 container diagram of beautiful-devops-frontend: the agent runtime running the three devops-frontend skills, the lint policy engine and its fixture matrix, the CI gates that prove the rules fire, and the deploy surface they hold to the hosting edge under the playbook that governs them" width="900">
+</p>
+
+| Diagram | SVG | What it shows |
+| --- | --- | --- |
+| [c4-containers](docs/architecture/c4-containers.html) | [svg](docs/architecture/c4-containers.svg) | Container view: the agent runtime, the three devops-frontend skills and the lint policy engine with its fixture matrix on the kit side, gated by CI and pointed at the playbook they implement |
+| [services-slices](docs/architecture/services-slices.architecture.html) | [svg](docs/architecture/services-slices.architecture.svg) | Module topology of the pack: `skills/`, `lints/` (engine and fixtures), `scripts/`, `tests/`, `.claude/`, `playbooks/` and the `plugin.json` distribution, with the gates as the walls between them |
+| [auth-algorithm](docs/architecture/auth-algorithm.workflow.html) | [svg](docs/architecture/auth-algorithm.workflow.svg) | The trust algorithm, adapted from an auth flow: build, scan `dist/` for secrets, parse config strictly, ship a locked-down CSP and headers, treat the browser as untrusted and prefer OIDC to a long-lived token - and reject the artifact when a gate fails |
+| [outbox-algorithm](docs/architecture/outbox-algorithm.workflow.html) | [svg](docs/architecture/outbox-algorithm.workflow.svg) | The release path, adapted from a transactional outbox: build once, seal, upload the new version without going live, smoke its own URL, then the atomic switch - with a rollback that re-points the alias to the previous version |
+| [auth-sequence](docs/architecture/auth-sequence.sequence.html) | [svg](docs/architecture/auth-sequence.sequence.svg) | One change in time: CI ships a federated OIDC credential, the policy engine checks `dist/`, the artifact is sealed and signed, and the edge serves it through a strict CSP to the untrusted browser |
+| [outbox-sequence](docs/architecture/outbox-sequence.sequence.html) | [svg](docs/architecture/outbox-sequence.sequence.svg) | The release in time: upload without going live, the smoke test on the version URL, the gradual rollout, and the alias re-point at the edge while browser tabs poll `version.json` |
+| [database-dataflow](docs/architecture/database-dataflow.dataflow.html) | [svg](docs/architecture/database-dataflow.dataflow.svg) | Where the bytes go: `dist/` through the seal step into the release pipeline and the CDN or edge, with `config.json` as the one per-environment input and the browser at the end untrusted |
+| [runtime-lifecycle](docs/architecture/runtime-lifecycle.lifecycle.html) | [svg](docs/architecture/runtime-lifecycle.lifecycle.svg) | The states of a release: build once, seal and sign, upload and smoke, then a gradual rollout that ends live, rolled back or retired, with the re-point as the way back to a healthy version |
+
+The full per-diagram table with the JSON sources is in
+[`docs/architecture/README.md`](docs/architecture/README.md). Regenerate the set after a
+structural change; every component and edge cites file:line evidence; nothing under `docs/`
+is imported by the build.
 
 ## License
 

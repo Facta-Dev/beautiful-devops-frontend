@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "beautiful-devops-frontend — Modules & Walls",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "provider": "github",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3"
+    },
+    "output": "services-slices.architecture.html"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "skills/",
+      "sublabel": "three skills · references · evals",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 1, "end_line": 16 }]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "lints/engine.py",
+      "sublabel": "nine rules · classify · scanner",
+      "sources": [{ "path": "lints/engine.py", "line": 239, "end_line": 285 }]
+    },
+    {
+      "id": "fixtures",
+      "type": "database",
+      "label": "lints/fixtures/",
+      "sublabel": "failing · passing per rule",
+      "sources": [{ "path": "lints/README.md", "line": 31, "end_line": 47 }]
+    },
+    {
+      "id": "scripts",
+      "type": "backend",
+      "label": "scripts/",
+      "sublabel": "four gates · packaging · hooks",
+      "sources": [{ "path": "scripts/check-skill.py", "line": 1, "end_line": 5 }]
+    },
+    {
+      "id": "tests",
+      "type": "backend",
+      "label": "tests/",
+      "sublabel": "pytest · unittest",
+      "sources": [{ "path": "tests/test_engine.py", "line": 1, "end_line": 1 }]
+    },
+    {
+      "id": "kit",
+      "type": "backend",
+      "label": ".claude/",
+      "sublabel": "agents · commands · skills · rules · hooks",
+      "sources": [{ "path": ".claude/rules/playbooks.md", "line": 1, "end_line": 20 }]
+    },
+    {
+      "id": "playbooks",
+      "type": "external",
+      "label": "playbooks/",
+      "sublabel": "read-only copies",
+      "sources": [{ "path": "playbooks/PLAYBOOK_DEVOPS_FRONTEND.md", "line": 1, "end_line": 1 }]
+    },
+    {
+      "id": "packaging",
+      "type": "cloud",
+      "label": "plugin.json + dist/",
+      "sublabel": "OpenAI plugin zip",
+      "sources": [{ "path": "plugin.json", "line": 1, "end_line": 12 }]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "The policy pack",
+      "wraps": ["engine", "fixtures"]
+    },
+    {
+      "kind": "region",
+      "label": "The four gates",
+      "wraps": ["scripts", "tests"]
+    },
+    {
+      "kind": "region",
+      "label": "The agent kit plane",
+      "wraps": ["kit"]
+    },
+    {
+      "kind": "region",
+      "label": "What ships",
+      "wraps": ["skills", "packaging"]
+    }
+  ],
+  "connections": [
+    { "id": "s1", "from": "skills", "to": "engine", "label": "same nine rules" },
+    { "id": "s2", "from": "engine", "to": "fixtures", "label": "selftest", "variant": "emphasis" },
+    { "id": "s3", "from": "scripts", "to": "engine", "label": "check-lints.sh invokes" },
+    { "id": "s4", "from": "scripts", "to": "tests", "label": "pytest gate" },
+    { "id": "s5", "from": "tests", "to": "engine", "label": "test_engine.py" },
+    { "id": "s6", "from": "playbooks", "to": "skills", "label": "governs", "variant": "emphasis" },
+    { "id": "s7", "from": "playbooks", "to": "engine", "label": "one rule per section" },
+    { "id": "s8", "from": "kit", "to": "playbooks", "label": "routing entry names the playbook" },
+    { "id": "s9", "from": "packaging", "to": "skills", "label": "ships the three skills", "variant": "emphasis" },
+    { "id": "s10", "from": "scripts", "to": "packaging", "label": "package-openai-plugin.py" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The policy pack is the machine truth",
+      "items": [
+        "lints/engine.py restates the nine PLAYBOOK_DEVOPS_FRONTEND.md rules as stdlib Python, and lints/fixtures/<rule>/{failing,passing} proves each one fires and stays silent",
+        "the file's role comes from its path (classify in lints/engine.py): _headers is headers, nginx.conf is nginx, firebase.json is firebase, dist/assets/** is asset, .github/workflows/** is workflow",
+        "the header rules read three host shapes (_headers, nginx.conf, firebase.json) so a host swap does not silently drop the headers"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The four gates",
+      "items": [
+        "check-skill.py validates frontmatter, links, eval layout and manifests; check-lints.sh runs the fixture matrix; check-examples.py parses every doc example against the engine; pytest runs the test suite",
+        "the tests use unittest.TestCase classes so the unittest discovery used by the other packs still collects them",
+        "CI runs all four on every push and pull request (.github/workflows/check.yml)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Source of truth and kit plane",
+      "items": [
+        "playbooks/ holds byte-identical, read-only copies of the playbook repo's files; the source of truth is ai-coding-playbook, and this repo restates it, never redefines it",
+        ".claude/rules/playbooks.md is the routing entry: it names the playbook that governs each change, and every edit must read the governing playbook first",
+        "the .claude/ kit plane carries the agents, slash commands, kit skills, the memory-first rule and the hooks that keep the indexes fresh"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What ships here",
+      "items": [
+        "the three skills ship as a plugin: plugin.json carries the OpenAI interface block, and scripts/package-openai-plugin.py builds a reproducible dist/ zip with the manifest, license, privacy policy, icon and skills",
+        "the eval cases are excluded from the package: they are test fixtures with planted problems, not instructions for the agent",
+        "nothing under docs/ is imported by the build"
+      ]
+    }
+  ]
+}

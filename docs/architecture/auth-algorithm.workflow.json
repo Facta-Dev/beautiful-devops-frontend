@@ -1,0 +1,139 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "beautiful-devops-frontend — Trust Boundary: Secrets & the Deploy Credential",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "provider": "github",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3"
+    },
+    "output": "auth-algorithm.workflow.html"
+  },
+  "lanes": [
+    { "id": "build", "label": "Build" },
+    { "id": "engine", "label": "Policy engine" },
+    { "id": "edge", "label": "Edge" },
+    { "id": "browser", "label": "Browser" },
+    { "id": "ci", "label": "Deploy CI" }
+  ],
+  "phases": [
+    { "id": "produce", "label": "Build, then scan", "fromCol": 0, "toCol": 1 },
+    { "id": "gate", "label": "Reject any secret", "fromCol": 2, "toCol": 3 },
+    { "id": "serve", "label": "Serve untrusted, deploy over OIDC", "fromCol": 4, "toCol": 5 }
+  ],
+  "mainPath": ["build", "scan", "secret", "schema", "csp", "serve", "oidc"],
+  "nodes": [
+    {
+      "id": "build",
+      "lane": "build",
+      "col": 0,
+      "type": "frontend",
+      "label": "Build the artifact",
+      "sublabel": "dist/ · content-hashed assets",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 50, "end_line": 54 }]
+    },
+    {
+      "id": "scan",
+      "lane": "engine",
+      "col": 1,
+      "type": "security",
+      "label": "Scan dist/ for secrets",
+      "sublabel": "no-secrets-in-dist",
+      "sources": [{ "path": "lints/engine.py", "line": 799, "end_line": 828 }]
+    },
+    {
+      "id": "secret",
+      "lane": "engine",
+      "col": 2,
+      "type": "security",
+      "label": "Secret-shaped value?",
+      "sublabel": "private key · live key · secret field",
+      "sources": [{ "path": "lints/engine.py", "line": 802, "end_line": 813 }]
+    },
+    {
+      "id": "schema",
+      "lane": "engine",
+      "col": 3,
+      "type": "backend",
+      "label": "Parse config strictly",
+      "sublabel": "config-schema-validated",
+      "sources": [{ "path": "lints/engine.py", "line": 831, "end_line": 880 }]
+    },
+    {
+      "id": "csp",
+      "lane": "edge",
+      "col": 4,
+      "type": "security",
+      "label": "Strict CSP + headers",
+      "sublabel": "security-headers-present",
+      "sources": [{ "path": "lints/engine.py", "line": 1011, "end_line": 1121 }]
+    },
+    {
+      "id": "serve",
+      "lane": "browser",
+      "col": 5,
+      "type": "external",
+      "label": "Browser untrusted",
+      "sublabel": "only public identifiers",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/security-headers-and-csp.md", "line": 86, "end_line": 89 }]
+    },
+    {
+      "id": "oidc",
+      "lane": "ci",
+      "col": 5,
+      "type": "security",
+      "label": "OIDC federation",
+      "sublabel": "id-token · no long-lived token",
+      "sources": [{ "path": "skills/devops-frontend-port/SKILL.md", "line": 161, "end_line": 166 }]
+    },
+    {
+      "id": "gate",
+      "lane": "ci",
+      "col": 2,
+      "type": "backend",
+      "label": "Gate fails",
+      "sublabel": "check-lints.sh exits non-zero",
+      "sources": [{ "path": ".github/workflows/check.yml", "line": 22, "end_line": 23 }]
+    }
+  ],
+  "edges": [
+    { "id": "a1", "from": "build", "to": "scan", "label": "dist/" },
+    { "id": "a2", "from": "scan", "to": "secret", "label": "matches a secret?" },
+    { "id": "a3", "from": "secret", "to": "schema", "label": "clean" },
+    { "id": "a4", "from": "secret", "to": "gate", "label": "match", "variant": "dashed" },
+    { "id": "a5", "from": "schema", "to": "csp", "label": "boots strictly" },
+    { "id": "a6", "from": "csp", "to": "serve", "label": "CSP + headers", "variant": "emphasis" },
+    { "id": "a7", "from": "serve", "to": "oidc", "label": "deploy", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "No secret reaches the browser",
+      "items": [
+        "the browser is untrusted and public: only public identifiers travel to it (OAuth client IDs, Sentry DSN-class keys, map style URLs) — the API holds the credentials and authorizes every request",
+        "no-secrets-in-dist scans dist/, not the source tree, because a key the bundler inlined is the case that matters; a private key, live Stripe key, GitHub/Slack token, Google API key or secret-shaped config field fails the gate",
+        "config-schema-validated requires apiBaseUrl, build.version and build.commit and a strict parse at boot, so an environment value is never baked into the bundle"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The engine rejects, the CI enforces",
+      "items": [
+        "a finding carries the rule id, the file and a line; scripts/check-lints.sh exits non-zero when a rule stops firing, so a matched secret stops the deploy",
+        "security-headers-present sets HSTS, nosniff, Referrer-Policy, Permissions-Policy and a CSP with frame-ancestors 'none' and object-src 'none', without unsafe-inline or unsafe-eval",
+        "the header rules read three host shapes (_headers, nginx.conf, firebase.json) so a host swap does not silently drop the security headers"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "OIDC, not a long-lived token",
+      "items": [
+        "the deploy authenticates over OIDC: CI federates to the host with a role scoped to the single Worker, zone, bucket prefix or distribution — id-token: write, no stored secret",
+        "a long-lived API token stored in CI secrets is the anti-pattern the port skill replaces, and the old token is deleted once the OIDC role works",
+        "production deploys run in a protected environment with required reviewers"
+      ]
+    }
+  ]
+}

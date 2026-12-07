@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "beautiful-devops-frontend — Deploy Dataflow",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3",
+      "provider": "github"
+    },
+    "output": "database-dataflow.dataflow.html"
+  },
+  "stages": [
+    { "label": "Build" },
+    { "label": "Seal" },
+    { "label": "Edge" },
+    { "label": "Client" }
+  ],
+  "nodes": [
+    {
+      "id": "dist",
+      "type": "database",
+      "label": "dist/",
+      "sublabel": "bundle · content-hashed assets",
+      "stage": 0,
+      "row": 0,
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 83, "end_line": 92 }]
+    },
+    {
+      "id": "config",
+      "type": "database",
+      "label": "config.json",
+      "sublabel": "runtime config · no secrets",
+      "stage": 0,
+      "row": 1,
+      "sources": [{ "path": "lints/engine.py", "line": 831, "end_line": 937 }]
+    },
+    {
+      "id": "seal",
+      "type": "backend",
+      "label": "Seal step",
+      "sublabel": "version.json · checksums · SBOM",
+      "stage": 1,
+      "row": 0,
+      "sources": [{ "path": "lints/engine.py", "line": 1298, "end_line": 1369 }]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Policy engine",
+      "sublabel": "lints/engine.py · nine rules",
+      "stage": 1,
+      "row": 1,
+      "sources": [{ "path": "lints/engine.py", "line": 341, "end_line": 376 }]
+    },
+    {
+      "id": "edge",
+      "type": "external",
+      "label": "CDN / edge",
+      "sublabel": "headers · alias re-point",
+      "stage": 2,
+      "row": 0,
+      "sources": [{ "path": "lints/engine.py", "line": 1011, "end_line": 1119 }]
+    },
+    {
+      "id": "browser",
+      "type": "frontend",
+      "label": "Browser",
+      "sublabel": "config.json · version.json",
+      "stage": 3,
+      "row": 0,
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 121, "end_line": 125 }]
+    }
+  ],
+  "flows": [
+    { "id": "df1", "from": "dist", "to": "seal", "label": "hashed assets" },
+    { "id": "df2", "from": "config", "to": "seal", "label": "runtime values" },
+    { "id": "df3", "from": "seal", "to": "engine", "label": "scan surfaces", "variant": "dashed" },
+    { "id": "df4", "from": "engine", "to": "seal", "label": "findings | clean", "variant": "dashed" },
+    { "id": "df5", "from": "seal", "to": "edge", "label": "versioned files", "variant": "emphasis" },
+    { "id": "df6", "from": "edge", "to": "browser", "label": "config.json · version.json", "variant": "emphasis" },
+    { "id": "df7", "from": "browser", "to": "edge", "label": "poll version.json", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "No database — the data is the deploy",
+      "items": [
+        "there is no database in this repository: the data that flows is the deploy artifact and its metadata",
+        "dist/ carries the bundle and the content-hashed assets; config.json carries the per-environment runtime values and no secrets",
+        "the seal step derives version.json, checksums.sha256 and sbom.cdx.json from that tree"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The engine reads the surface",
+      "items": [
+        "lints/engine.py classifies each file by its path — _headers, nginx.conf, firebase.json, dist/assets/, deploy.yaml, checksums.sha256 — and runs nine rules over the tree",
+        "the same scanner backs scripts/check-examples.py, which validates the doc example blocks",
+        "a rule finding is a report, not a mutation: the engine never writes the deploy tree"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "What the client actually receives",
+      "items": [
+        "the edge sends immutable hashed assets and revalidated entrypoints, plus the strict CSP and security headers",
+        "the browser fetches config.json at boot and polls version.json on focus; minApi forces a refresh",
+        "the durable store is the CDN, not the browser: a reload re-fetches, and nothing client-side survives it"
+      ]
+    }
+  ]
+}

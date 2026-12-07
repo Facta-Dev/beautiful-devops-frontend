@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "beautiful-devops-frontend — Container Architecture",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Facta-Dev/beautiful-devops-frontend.git",
+      "provider": "github",
+      "revision": "ad453a68ada41de093b5bd361ee8553784fc8be3"
+    },
+    "views": [
+      {
+        "id": "all",
+        "label": "All",
+        "focus": ["agent-runtime", "skills", "engine", "fixtures", "ci", "playbook", "deploy-surface", "edge"],
+        "note": "The delivery mechanism (skills, policy engine, CI gates) on the left; the frontend deploy it teaches and enforces on the right."
+      },
+      {
+        "id": "delivery",
+        "label": "Delivery",
+        "focus": ["agent-runtime", "skills", "engine", "fixtures", "ci", "playbook"],
+        "note": "Three skills load into the agent; the stdlib engine and the four CI gates make the contract checkable."
+      },
+      {
+        "id": "deploy",
+        "label": "Deploy",
+        "focus": ["skills", "engine", "deploy-surface", "edge"],
+        "note": "The engine reads the deploy surface (dist/, _headers, deploy.yaml); the skills teach the edge CSP and headers."
+      }
+    ],
+    "output": "c4-containers.html"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "agent-runtime",
+      "type": "external",
+      "label": "Agent runtime",
+      "sublabel": "Claude Code · Codex · ChatGPT"
+    },
+    {
+      "id": "skills",
+      "type": "backend",
+      "label": "Agent Skills",
+      "sublabel": "best-practices · review · port",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/SKILL.md", "line": 1, "end_line": 16 }]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Policy engine",
+      "sublabel": "lints/engine.py · nine rules",
+      "sources": [{ "path": "lints/engine.py", "line": 2, "end_line": 34 }]
+    },
+    {
+      "id": "fixtures",
+      "type": "database",
+      "label": "Fixture matrix",
+      "sublabel": "failing · passing per rule",
+      "sources": [{ "path": "lints/README.md", "line": 31, "end_line": 47 }]
+    },
+    {
+      "id": "ci",
+      "type": "cloud",
+      "label": "CI gates",
+      "sublabel": "check-skill · check-lints · check-examples · pytest",
+      "sources": [{ "path": ".github/workflows/check.yml", "line": 1, "end_line": 37 }]
+    },
+    {
+      "id": "playbook",
+      "type": "external",
+      "label": "Playbook",
+      "sublabel": "PLAYBOOK_DEVOPS_FRONTEND.md",
+      "sources": [{ "path": ".claude/rules/playbooks.md", "line": 1, "end_line": 20 }]
+    },
+    {
+      "id": "deploy-surface",
+      "type": "database",
+      "label": "Deploy surface",
+      "sublabel": "dist/ · _headers · config.json · deploy.yaml",
+      "sources": [{ "path": "lints/engine.py", "line": 16, "end_line": 31 }]
+    },
+    {
+      "id": "edge",
+      "type": "cloud",
+      "label": "Hosting edge",
+      "sublabel": "Cloudflare · S3+CloudFront · Firebase · Nginx",
+      "sources": [{ "path": "skills/devops-frontend-best-practices/references/security-headers-and-csp.md", "line": 1, "end_line": 12 }]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Delivery — skills, engine, CI gates",
+      "wraps": ["skills", "engine", "fixtures", "ci"]
+    },
+    {
+      "kind": "region",
+      "label": "The deploy it teaches",
+      "wraps": ["deploy-surface", "edge"]
+    },
+    {
+      "kind": "region",
+      "label": "External systems",
+      "wraps": ["agent-runtime", "playbook"]
+    }
+  ],
+  "connections": [
+    { "id": "k1", "from": "agent-runtime", "to": "skills", "label": "loads on trigger" },
+    { "id": "k2", "from": "playbook", "to": "skills", "label": "governs" },
+    { "id": "k3", "from": "playbook", "to": "engine", "label": "one rule per section" },
+    { "id": "k4", "from": "skills", "to": "engine", "label": "same nine rules" },
+    { "id": "k5", "from": "engine", "to": "fixtures", "label": "selftest proves it fires" },
+    { "id": "k6", "from": "fixtures", "to": "ci", "label": "check-lints.sh runs the matrix" },
+    { "id": "k7", "from": "engine", "to": "deploy-surface", "label": "scans the deploy tree", "variant": "emphasis" },
+    { "id": "k8", "from": "skills", "to": "deploy-surface", "label": "teaches the deploy contract", "variant": "emphasis" },
+    { "id": "k9", "from": "deploy-surface", "to": "edge", "label": "published to", "variant": "emphasis" },
+    { "id": "k10", "from": "skills", "to": "edge", "label": "teaches edge CSP + headers" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "The delivery mechanism",
+      "items": [
+        "three skills ship: devops-frontend-best-practices teaches the contract, devops-frontend-review returns a ranked report, devops-frontend-port moves an existing deploy into the contract",
+        "the policy engine is stdlib-only Python: lints/engine.py reads the deploy surface (dist/, _headers, nginx.conf, firebase.json, wrangler.jsonc, config.schema.json, src/boot.ts, budgets.json, deploy.yaml, checksums.sha256, sbom.cdx.json, .github/workflows/, ROLLBACK.md) and classifies each file's role from its path",
+        "lints/fixtures/<rule>/{failing,passing} is the proof matrix: every rule fires on its failing tree and stays silent on its passing tree"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Nine rules, one per playbook section",
+      "items": [
+        "assets-immutable-hashed, no-secrets-in-dist, config-schema-validated, cache-headers-correct, security-headers-present, version-skew-retained, build-budgets-enforced, artifact-signed-checksummed and rollback-health-gates each restate one PLAYBOOK_DEVOPS_FRONTEND.md section",
+        "the four CI gates run on every push: check-skill.py, check-lints.sh, check-examples.py and pytest — the engine is the machine truth that proves the rules fire",
+        "every rule is designed to port to a host-side checker (a CloudFront/WAF policy, an IaC scanner, or a CI step), with the Python harness as the reference implementation"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Trust and secrets",
+      "items": [
+        "the browser is untrusted and public: no secret in the bundle, only public identifiers, a strict CSP and the security headers set at the edge",
+        "the deploy authenticates over OIDC with no long-lived credentials — a long-lived API token stored in CI secrets is the anti-pattern the port skill replaces",
+        "the playbook governs; this repo restates it and never redefines it, so a divergence here is a bug, not a new rule"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "What this repo is not",
+      "items": [
+        "there is no runtime here: the skills are instructions and reference text only — no network calls, no data collected (PRIVACY.md)",
+        "there is no application, backend or database in this repository; the deploy surface is a teaching surface the engine reads, and the hosting edge is the target the contract teaches",
+        "the package is a plugin: plugin.json carries the OpenAI interface block and scripts/package-openai-plugin.py ships it to Codex and ChatGPT"
+      ]
+    }
+  ]
+}
