@@ -192,6 +192,20 @@ and the shared contracts it depends on. Dated host claims carry the
 playbook's `(verify)` marks: verify a provider's capability at adoption
 rather than from memory.
 
+## Architecture diagrams
+
+Diagrams live in `docs/architecture/` as standalone HTML plus the typed JSON
+source, generated with [Archify](https://github.com/tt-a1i/archify) - never
+hand-drawn:
+
+```bash
+npx -y skills add tt-a1i/archify --skill archify --agent claude-code --global --copy --yes
+```
+
+The set covers C4 containers, slices, auth and outbox sequences/workflows,
+data flow and runtime lifecycle. Regenerate it after a structural change; cite
+file:evidence; nothing under `docs/` is imported by the build.
+
 ## License
 
 MIT. See [LICENSE](LICENSE) and [PRIVACY.md](PRIVACY.md).
