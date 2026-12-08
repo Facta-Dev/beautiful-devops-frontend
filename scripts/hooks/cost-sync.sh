@@ -81,20 +81,21 @@ for path in files:
         continue
     for turn in turns:
         model = turn.get("model") or "?"
+        tokens = turn.get("tokens") or {}
         entry = models.setdefault(model, empty())
         entry["turns"] += 1
-        entry["input_tokens"] += turn["tokens"].get("input", 0)
-        entry["output_tokens"] += turn["tokens"].get("output", 0)
-        entry["cache_read_tokens"] += turn["tokens"].get("cache_read", 0)
+        entry["input_tokens"] += tokens.get("input", 0)
+        entry["output_tokens"] += tokens.get("output", 0)
+        entry["cache_read_tokens"] += tokens.get("cache_read", 0)
         entry["cache_write_tokens"] += (
-            turn["tokens"].get("cache_write_5m", 0) + turn["tokens"].get("cache_write_1h", 0)
+            tokens.get("cache_write_5m", 0) + tokens.get("cache_write_1h", 0)
         )
         entry["total_tokens"] = (
             entry["input_tokens"] + entry["output_tokens"]
             + entry["cache_read_tokens"] + entry["cache_write_tokens"]
         )
         try:
-            cost = prices.cost(model, turn["tokens"], turn.get("timestamp"),
+            cost = prices.cost(model, tokens, turn.get("timestamp"),
                                fast=bool(turn.get("fast")))
         except Exception:
             cost = None
@@ -143,7 +144,7 @@ state = {
     "sessions": sessions,
 }
 out.parent.mkdir(parents=True, exist_ok=True)
-tmp = out.with_name(".costs.json.tmp")
+tmp = out.with_name(".costs.json.%d.tmp" % os.getpid())
 tmp.write_text(json.dumps(state, indent=2, sort_keys=True) + "\n")
 os.replace(tmp, out)
 PY

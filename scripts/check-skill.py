@@ -347,7 +347,13 @@ def _split_flow(inner: str) -> List[str]:
         if ch == "'" and not in_d:
             in_s = not in_s
         elif ch == '"' and not in_s:
-            in_d = not in_d
+            backslashes = 0
+            for b in reversed(buf):
+                if b != "\\":
+                    break
+                backslashes += 1
+            if backslashes % 2 == 0:
+                in_d = not in_d
         elif ch in "[{" and not in_s and not in_d:
             depth += 1
         elif ch in "]}" and not in_s and not in_d and depth:
@@ -480,8 +486,11 @@ class Checker:
             return []
         found = []
         for child in sorted(base.iterdir()):
-            if child.is_dir() and (child / "SKILL.md").is_file():
-                found.append(child)
+            if child.is_dir():
+                if (child / "SKILL.md").is_file():
+                    found.append(child)
+                else:
+                    self.add(child / "SKILL.md", 1, "missing file")
         return found
 
     def _read(self, path: Path) -> Optional[str]:
@@ -532,6 +541,12 @@ class Checker:
     ) -> Tuple[Optional[str], Optional[str]]:
         plugin = self._load_json(plugin_path)
         market = self._load_json(market_path)
+        if plugin is not None and not isinstance(plugin, dict):
+            self.add(plugin_path, 1, "must be a JSON object")
+            plugin = None
+        if market is not None and not isinstance(market, dict):
+            self.add(market_path, 1, "must be a JSON object")
+            market = None
         version = None
         plugin_name = None
         if isinstance(plugin, dict):
@@ -905,6 +920,9 @@ class Checker:
         resolved_refs: List[Path],
     ) -> None:
         target = (path.parent / url).resolve()
+        if not target.is_relative_to(self.root):
+            self.add(path, line, "broken link %s" % url)
+            return
         if not target.is_file():
             self.add(path, line, "broken link %s" % url)
             return
@@ -1135,7 +1153,7 @@ def _normalize_url(raw: str) -> str:
 
 
 def _is_relative(url: str) -> bool:
-    if not url or url.startswith("#") or url.startswith("//"):
+    if not url or url.startswith("#") or url.startswith("/"):
         return False
     if SCHEME_RE.match(url):
         return False

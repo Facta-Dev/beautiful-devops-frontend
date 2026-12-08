@@ -48,7 +48,7 @@ Q='(\\")?'
 # rm -rf on filesystem root, home dirs, ~, $HOME, or core system directories.
 # The home roots are covered like /home: ~, $HOME, /root and /Users/<user>,
 # with or without a trailing slash.
-if has "${RM_RF}${Q}"'(/(etc|usr|var|bin|lib|opt|boot|dev|home|root|Users)(/[^[:space:]"]*)?|/+|~(/[^[:space:]"]*)?|\$HOME(/[^[:space:]"]*)?)'"${Q}${T}"; then
+if has "${RM_RF}${Q}"'(/(etc|usr|var|bin|lib|opt|boot|dev|home|root|Users)(/[^[:space:]"]*)?|/+|/\*|/\.\*|/\.\.?|~(/[^[:space:]"]*)?|\$HOME(/[^[:space:]"]*)?)'"${Q}${T}"; then
   echo "guard-bash: BLOCKED — rm -rf targeting a system root, a home directory (/home, /root, /Users), ~, or \$HOME." >&2
   exit 2
 fi

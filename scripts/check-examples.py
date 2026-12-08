@@ -169,7 +169,10 @@ def apply_harness(
     for block in blocks:
         by_path.setdefault(block.path, []).append(block)
     harness_path = HARNESS.as_posix()
-    for path, entry in (harness.get("files") or {}).items():
+    files = harness.get("files") or {}
+    if not isinstance(files, dict):
+        files = {}
+    for path, entry in files.items():
         if path not in by_path:
             problems.append(
                 Problem(harness_path, 1, "error", "%s: file has no fenced blocks or does not exist" % path)
