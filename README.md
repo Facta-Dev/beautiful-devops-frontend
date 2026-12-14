@@ -17,7 +17,7 @@ repository.
 
 ### Changelog
 
-Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the sibling registry grew to the twenty-one-implementation series (beautiful-devops-cli/-extension/-mobile added) and the eval graders' `focus` front matter was normalized to the `trace` enum the installed CLI accepts.
+Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the sibling registry grew to the twenty-one-implementation series (beautiful-devops-cli/-extension/-mobile added), the eval graders' `focus` front matter was normalized to the `trace` enum the installed CLI accepts, and the `deployed-aeo-auditor` agent joined the kit, a Facta-Dev customization of the ei2 gtm-website-aeo-audit methodology.
 
 ## The three skills
 
@@ -139,7 +139,9 @@ are plain Markdown and work in any agent that reads Agent Skills.
 The repo ships the standard kit plane under `.claude/`: the agents, the
 slash commands and the kit skills from the playbook repo's frontend kit, the
 memory-first rule, and the routing entry that names the playbook that
-governs each change.
+governs each change. Some agents in this pack are Facta-Dev customizations
+of ei2 methodology agents (https://facta.dev/products/ei2), used under
+their MIT license.
 
 ```bash
 bash ~/ai-coding-playbook/scripts/claude-kit/configure-repo.sh . --check

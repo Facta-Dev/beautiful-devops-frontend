@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 2026-12-14
 
+### Added
+- The `deployed-aeo-auditor` agent (`.claude/agents/client/`): audits the
+  deployed surface the way an AI answer engine sees it - AI-crawler access,
+  noindexed app routes, pre-rendered public pages, shipable meta/OG/JSON-LD -
+  and returns the two-half AEO score with ranked fixes. Adapted from the ei2
+  `gtm-website-aeo-audit` methodology (MIT); see `CREDITS.md`.
+
 ### Changed
 - The sibling registry was updated to the twenty-one-implementation series:
   beautiful-devops-cli, beautiful-devops-extension and beautiful-devops-mobile
