@@ -17,7 +17,7 @@ repository.
 
 ### Changelog
 
-Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the sibling registry grew to the twenty-one-implementation series (beautiful-devops-cli/-extension/-mobile added), the eval graders' `focus` front matter was normalized to the `trace` enum the installed CLI accepts, and the `deployed-aeo-auditor` agent joined the kit, a Facta-Dev customization of the ei2 gtm-website-aeo-audit methodology.
+Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the sibling registry grew to the twenty-one-implementation series (beautiful-devops-cli/-extension/-mobile added), the eval graders' `focus` front matter was normalized to the `trace` enum the installed CLI accepts, and the `deployed-aeo-auditor` agent joined the kit, a Facta-Dev customization of the ei2 gtm-website-aeo-audit methodology; the `cloud-deploy-reviewer` platform agent was authored from the play's own contract, one reviewer for all four hosting targets (Cloudflare Workers static assets, S3 + CloudFront, GCP/Azure, self-hosted Nginx) with per-target BLOCK/WARN/PASS findings and an APPROVE/BLOCK verdict.
 
 ## The three skills
 

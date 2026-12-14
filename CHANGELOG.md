@@ -15,6 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `gtm-website-aeo-audit` methodology (MIT); see `CREDITS.md`.
 
 ### Changed
+- The `cloud-deploy-reviewer` agent (`.claude/agents/core/`) joined the kit:
+  one platform reviewer for the four hosting targets the deploy play's
+  recipes define - Cloudflare Workers static assets, AWS S3 + CloudFront,
+  GCP/Azure, self-hosted Nginx - returning BLOCK/WARN/PASS findings tagged
+  per target with an APPROVE/BLOCK verdict. Authored from this repo's
+  `PLAYBOOK_DEVOPS_FRONTEND.md` contract (§4.1-§4.5 hosting targets and
+  recipes, §5-§6 caching and headers, Appendices A-H); no ei2 provenance.
 - The sibling registry was updated to the twenty-one-implementation series:
   beautiful-devops-cli, beautiful-devops-extension and beautiful-devops-mobile
   joined the Beautiful set, in the playbook routing rule
