@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2026-12-14
+
+### Changed
+- The sibling registry was updated to the twenty-one-implementation series:
+  beautiful-devops-cli, beautiful-devops-extension and beautiful-devops-mobile
+  joined the Beautiful set, in the playbook routing rule
+  (`.claude/rules/playbooks.md`) and the README Siblings section.
+- The eval-runner grader front matter was normalized to the `focus` enum the
+  installed CLI accepts (`focus: trace`), so every eval grader parses on CLI
+  2.1.x.
+- Established the changelog convention: every change to this repository
+  ships a dated entry here in the same change; README.md carries the
+  synthesis and link.
+
 ## [0.1.1] - 2026-12-06
 
 ### Added

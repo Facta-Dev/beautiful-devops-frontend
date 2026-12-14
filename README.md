@@ -15,6 +15,10 @@ repository.
 
 ![Beautiful DevOps Frontend](assets/icon.png)
 
+### Changelog
+
+Every change to this repository is recorded in [CHANGELOG.md](CHANGELOG.md) — Keep a Changelog format, dated entries, newest first (see CLAUDE.md for the convention). Latest, in one line: the sibling registry grew to the twenty-one-implementation series (beautiful-devops-cli/-extension/-mobile added) and the eval graders' `focus` front matter was normalized to the `trace` enum the installed CLI accepts.
+
 ## The three skills
 
 | Skill | What it does | When it loads |
