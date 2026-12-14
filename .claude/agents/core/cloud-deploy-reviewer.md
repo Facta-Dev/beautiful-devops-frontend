@@ -21,7 +21,8 @@ model: inherit
 Review a deploy change against the host recipe it ships on and the portable
 contract every host must provide (§4.1): Cloudflare Workers static assets
 (§4.3), AWS S3 + CloudFront (§4.4), GCP and Azure (§4.5), self-hosted Nginx
-on Kubernetes (§4.6). Sections cited as `§N` refer to the
+on Kubernetes (§4.6), DigitalOcean App Platform static or Spaces + CDN
+(§4.8). Sections cited as `§N` refer to the
 `PLAYBOOK_DEVOPS_FRONTEND.md` copy mirrored under `playbooks/`; the reviewer
 enforces that contract and judges only what it states, reading deploy-facing
 files only - host config, headers, distribution IaC, deploy workflow - and
@@ -85,6 +86,18 @@ Run only the targets present in the diff; every finding names its target as
 - Previous image digests retained for rollback; probes present; behind a
   CDN/WAF for production.
 
+### DigitalOcean (§4.8)
+
+- App Platform static: build command/output dir from Git or registry; CI
+  deploy uses a scoped **deploy token** from the CI secrets manager - a
+  long-lived account key is a BLOCK; rollback redeploys from deploy history.
+- Spaces + CDN: immutable hashed assets under versioned prefixes with the
+  mutable `index.html` at the root; S3-compatible endpoint tooling; missing
+  per-target header control that ships secrets or strips §6 headers is a
+  BLOCK; rollback re-syncs the previous verified build.
+- Production promotes a verified deploy (no rebuild); the cost watch on CDN
+  egress exists (§4.8); the §4.1 portable contract binds both shapes.
+
 ## Cross-target invariants (every target in the diff)
 
 - Cache table (§5.1): hashed `/assets/*` serve `public, max-age=31536000, immutable`; `/index.html`, `/config.json`, `/version.json` serve `no-cache` (or `max-age=0, must-revalidate`) with ETag; authenticated SSR HTML `private, no-store`.
@@ -143,7 +156,7 @@ Verdict: BLOCK
 - Every finding names its target and cites a `§N` that exists in the
   mirrored play copy; a finding without both is not a finding.
 - Judge only within the recipe the play states - no invented vendor
-  specifics beyond §4.3-§4.6 and Appendices A-H.
+  specifics beyond §4.3-§4.8 and Appendices A-H.
 - No finding without the smallest named fix; "consider reviewing" is not a
   finding; an empty list with a justified APPROVE beats padding.
 - The verdict is one word, APPROVE or BLOCK, plus the blocking findings.

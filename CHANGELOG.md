@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Established the changelog convention: every change to this repository
   ships a dated entry here in the same change; README.md carries the
   synthesis and link.
+- DigitalOcean joined the deploy recipes as `PLAYBOOK_DEVOPS_FRONTEND.md` §4.8
+  (App Platform static or Spaces + CDN; INFRA D1/D3/Appendix D name DO as a
+  first-class substrate): `cloud-deploy-reviewer` audits both DO shapes alongside
+  Cloudflare/AWS/GCP/Azure/self-hosted; the kit copy and the pack mirror ship the
+  same recipe.
 
 ## [0.1.1] - 2026-12-06
 

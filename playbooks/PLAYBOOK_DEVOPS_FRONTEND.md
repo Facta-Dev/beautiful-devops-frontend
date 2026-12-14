@@ -151,6 +151,7 @@ code living in this repo, is an anti-pattern. The reference pair is
 | **GCP Cloud Storage + HTTPS LB + Cloud CDN + Cloud Armor** | Strict GCP enterprise networking | Versioned prefixes + URL map | Per-PR path/host | SPA fallback needs care (bucket 404 semantics) **(verify)**: prefer Firebase Hosting or a tiny Cloud Run/Nginx for rewrites |
 | **GCP Cloud Run** | SSR/edge functions, containerized web | Revisions + traffic splitting | Tagged revisions | Min instances to avoid cold starts |
 | **Azure Static Web Apps** | Azure shops | Environments/staging slots | PR environments | `staticwebapp.config.json` |
+| **DigitalOcean App Platform static / Spaces + CDN** | DO shops, simple ops, S3-compatible tooling | App Platform deploy history + one-click rollback; Spaces: versioned prefixes | Per-branch app or preview build | Spaces is S3-compatible (endpoint override); CDN egress is the cost watch **(verify limits)** |
 | **Netlify / Vercel** | Teams already invested; very fast DX | Deploy history, instant rollback, promote | Deploy previews | Watch lock-in, build minutes, enterprise controls |
 | **Nginx on Kubernetes** | Air-gapped/on-prem, uniform ops with backend | Digest-pinned images + canary | Preview namespaces | Section 4.6 |
 
@@ -186,6 +187,14 @@ code living in this repo, is an anti-pattern. The reference pair is
 ### 4.7 Netlify/Vercel (when chosen)
 
 Use their immutable deploys and instant rollback/promotion; **do not rebuild for production** (promote the verified deploy); enforce the same headers/CSP, OIDC or scoped tokens, protected production environment, build isolation, audit logs, and avoid proprietary runtime APIs in application code.
+
+### 4.8 DigitalOcean (App Platform static or Spaces + CDN)
+
+Two conformant shapes; the portable contract of §4.1 binds both:
+
+* **App Platform static site**: build command + output directory, deployed from Git or from the container registry (App Platform runs the build in isolation); built-in CDN; production deploys gated by a **scoped deploy token** held in the CI secrets manager (never a long-lived account key); rollbacks redeploy a previous deployment from the app's deploy history. Managed container platforms for SSR/edge services follow the backend pipeline (D3: App Platform as the low-ops option).
+* **Spaces object storage + CDN edge** (S3-compatible endpoint; standard aws-compatible tooling with the endpoint override): immutable hashed assets under versioned prefixes, the mutable `index.html` at the root, cache and security headers applied the Spaces way (or via a reverse-proxy edge where header control is insufficient **(verify)**); rollback re-syncs the previous verified build.
+* Carry over from the other recipes: same headers/CSP, protected production environment, CI deploy from a verified build (do not rebuild for production), and the cost watch on CDN egress. Service names and limits verified against https://docs.digitalocean.com/products/app-platform/ and /products/spaces/ (2026-12-14).
 
 ---
 
