@@ -40,13 +40,15 @@ it in the playbook repo, then re-copy it.
 
 ## Cross-repo relationship (1:n)
 
-The playbook set is one contract with sixteen implementations. The **1** is
+The playbook set is one contract with twenty-one implementations. The **1** is
 [`ai-coding-playbook`](https://github.com/Facta-Dev/ai-coding-playbook); the
 **n** are the Beautiful repositories - beautiful-android, beautiful-cli,
-beautiful-devops, beautiful-devops-frontend, beautiful-electron,
-beautiful-extension, beautiful-go, beautiful-ios, beautiful-j2ee,
-beautiful-mcp, beautiful-nodejs, beautiful-python, beautiful-qt,
-beautiful-react, beautiful-react-native and beautiful-rust - each under
+beautiful-cli-rust, beautiful-desktop-gpui, beautiful-devops,
+beautiful-devops-cli, beautiful-devops-extension, beautiful-devops-frontend,
+beautiful-devops-mobile, beautiful-electron, beautiful-extension,
+beautiful-go, beautiful-ios, beautiful-j2ee, beautiful-mcp, beautiful-nodejs,
+beautiful-python, beautiful-qt, beautiful-react, beautiful-react-native and
+beautiful-rust - each under
 `github.com/Facta-Dev/<name>`. This repository is one of the n and implements
 [`PLAYBOOK_DEVOPS_FRONTEND.md`](https://github.com/Facta-Dev/ai-coding-playbook/blob/main/PLAYBOOK_DEVOPS_FRONTEND.md).
 
