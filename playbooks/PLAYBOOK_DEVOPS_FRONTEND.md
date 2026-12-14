@@ -73,7 +73,7 @@ The rules that carry the whole file:
 | D9 | Observability | RUM (web-vitals), error tracking with private source maps, synthetic probes, CDN logs | Section 9 |
 | D10 | Credentials | OIDC to the host; no stored deploy tokens where federation exists | `DEVOPS` §4 |
 | D11 | Service workers | **Off by default**; if used (PWA/offline), versioned with a kill switch and update UX | Section 5.4 |
-| D12 | Self-host option | Static bundle baked into a minimal **unprivileged Nginx** image deployed on Kubernetes through the backend pipeline | Section 4.6 |
+| D12 | Self-host option | Static bundle baked into a minimal **unprivileged Nginx** image — deployed on Kubernetes through the backend pipeline (Section 4.6), or on the single-host standard shape behind the Cloudflare Tunnel (`DEVOPS_INFRA` §2.1/D16, Appendix G) | Section 4.6 or `DEVOPS_INFRA` §2.1 |
 
 ---
 
