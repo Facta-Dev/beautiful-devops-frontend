@@ -9,7 +9,8 @@
     {
       "name": "beautiful-devops-frontend",
       "source": "./",
-      "description": "Skills that teach Claude to build, review and port web frontend deploys, distilled from the facta frontend deployment playbook, plus a policy pack that proves each rule fires."
+      "description": "Skills that teach Claude to build, review and port web frontend deploys, distilled from the facta frontend deployment playbook, plus a policy pack that proves each rule fires.",
+      "version": "0.1.2"
     }
   ]
 }

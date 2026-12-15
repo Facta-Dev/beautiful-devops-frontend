@@ -46,6 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+Released with this date's content: see the details below.
+
+
 - Added an Open Code Review (`ocr`) pre-pass to the `review` skill: `ocr delegate preview|rule` selects the reviewable files and seeds the rule set, and a native `ocr review --model <tier>` pass can fold its line-level findings into the verdict.
 ## [0.1.0] - 2026-12-05
 
@@ -77,6 +82,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The agent kit plane: the agents, commands and kit skills, the memory-first
   rule and the playbook routing entry.
 
-[Unreleased]: https://github.com/Facta-Dev/beautiful-devops-frontend/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Facta-Dev/beautiful-devops-frontend/compare/v0.1.2...HEAD
 [0.1.1]: https://github.com/Facta-Dev/beautiful-devops-frontend/compare/v0.1.0...v0.1.1
+[0.1.2]: https://github.com/Facta-Dev/beautiful-devops-frontend/compare/v0.1.1...v0.1.2
 [0.1.0]: https://github.com/Facta-Dev/beautiful-devops-frontend/releases/tag/v0.1.0
